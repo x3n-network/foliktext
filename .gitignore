@@ -1,0 +1,6 @@
+.build/
+.qa/
+.DS_Store
+FolikText.xcodeproj/
+Config/FolikText-Info.plist
+xcuserdata/

@@ -1,0 +1,69 @@
+name: FolikText
+options:
+  deploymentTarget:
+    iOS: '18.0'
+packages:
+  FolikTextCore:
+    path: .
+settings:
+  base:
+    SWIFT_VERSION: '6.0'
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    GENERATE_INFOPLIST_FILE: YES
+    MARKETING_VERSION: '1.0'
+    CURRENT_PROJECT_VERSION: 1
+targets:
+  FolikText:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: FolikTextCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.x3nllc.FolikText
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: '1,2'
+    info:
+      path: Config/FolikText-Info.plist
+      properties:
+        CFBundleDisplayName: FolikText
+        UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Plain Text
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.plain-text]
+          - CFBundleTypeName: Markdown
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [net.daringfireball.markdown]
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: net.daringfireball.markdown
+            UTTypeDescription: Markdown
+            UTTypeConformsTo: [public.plain-text]
+            UTTypeTagSpecification:
+              public.filename-extension: [md, markdown]
+              public.mime-type: [text/markdown]
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+  FolikTextUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: FolikText
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.x3nllc.FolikText.UITests
+schemes:
+  FolikText:
+    build:
+      targets:
+        FolikText: all
+        FolikTextUITests: [test]
+    test:
+      targets: [FolikTextUITests]
