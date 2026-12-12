@@ -1,6 +1,22 @@
 # FolikText
 
-A native iPhone and iPad editor for plain-text files, including Markdown, source code, logs, CSV, JSON, and text with custom extensions or no extension. Open a file from Files, edit it, and save it in place. No accounts, recurring fees, analytics, app-operated sync, or third-party runtime dependencies.
+A native plain-text and Markdown editor for iPhone and iPad. Open a file from Files, edit it and save it in place. No account, subscription or analytics.
+
+[Website](https://x3n.network/opensource/foliktext/) · [Privacy policy](https://x3n.network/opensource/foliktext/privacy/) · [Build locally](#build-locally) · [MIT license](LICENSE)
+
+## A weekend on the coast
+
+Write the itinerary in Markdown and check the formatted plan alongside it on an unfolded iPhone Duo.
+
+![Coast.md with Markdown on the left and the formatted itinerary on the right](docs/screenshots/preview.png)
+
+| Jump to a heading | Write in dark mode | Reopen a file |
+| :---: | :---: | :---: |
+| ![Coast.md outline](docs/screenshots/outline.png) | ![Field notes in dark mode](docs/screenshots/dark.png) | ![Three recent documents](docs/screenshots/recent.png) |
+
+These screenshots show the upcoming 1.0 build. Some features, including Recent Files, are not yet in the public source.
+
+FolikText also opens plain-text source code, logs, CSV, JSON and files with custom extensions or no extension. It has no app-operated sync or third-party runtime dependencies.
 
 ## Build locally
 
