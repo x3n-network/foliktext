@@ -14,7 +14,7 @@ Write the itinerary in Markdown and check the formatted plan alongside it on an 
 | :---: | :---: | :---: |
 | ![Coast.md outline](docs/screenshots/outline.png) | ![Field notes in dark mode](docs/screenshots/dark.png) | ![Three recent documents](docs/screenshots/recent.png) |
 
-These screenshots show the upcoming 1.0 build. Some features, including Recent Files, are not yet in the public source.
+FolikText 1.0 has been submitted to the App Store. Some features, including Recent Files, are not yet in the public source.
 
 FolikText also opens plain-text source code, logs, CSV, JSON and files with custom extensions or no extension. It has no app-operated sync or third-party runtime dependencies.
 
@@ -48,6 +48,6 @@ For `testFilesOpenWithFolikTextPreservesAnOpenDraft`, seed two disposable UTF-8 
 - For Markdown, **Document Info** lists `#` through `######` headings with their source line numbers. Tap a heading to jump to it and keep typing. The outline skips fenced code blocks.
 - Settings on the Files screen includes help, privacy and license information, feedback, and links to other X3N apps.
 
-This is a local development project, not an App Store release. See the [1.0 release checklist](RELEASE-CHECKLIST.md) for the remaining device, provider, and publication checks.
+See the [1.0 release checklist](RELEASE-CHECKLIST.md) for the remaining device, provider, and publication checks.
 
 MIT licensed. See [LICENSE](LICENSE).
