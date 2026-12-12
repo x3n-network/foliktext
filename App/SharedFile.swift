@@ -4,6 +4,21 @@ import SwiftUI
 final class SharedFile: Identifiable {
     let url: URL
 
+    // Terminating with the activity sheet open skips deinit. Only clean our own
+    // UUID-named snapshots, once per process, before any window can start sharing.
+    static func removeInterruptedShares() {
+        let manager = FileManager.default
+        let prefix = "FolikText-Share-"
+        guard let entries = try? manager.contentsOfDirectory(at: manager.temporaryDirectory,
+            includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey]) else { return }
+        for entry in entries where entry.lastPathComponent.hasPrefix(prefix) {
+            guard UUID(uuidString: String(entry.lastPathComponent.dropFirst(prefix.count))) != nil,
+                  let values = try? entry.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
+                  values.isDirectory == true, values.isSymbolicLink != true else { continue }
+            try? manager.removeItem(at: entry)
+        }
+    }
+
     init(name: String, bytes: Data) throws {
         guard !name.isEmpty, name != ".", name != "..", !name.contains("/"), !name.contains("\0") else {
             throw CocoaError(.fileWriteInvalidFileName)

@@ -1,5 +1,6 @@
 name: FolikText
 options:
+  xcodeVersion: '27.2'
   deploymentTarget:
     iOS: '18.0'
 packages:
@@ -7,6 +8,8 @@ packages:
     path: .
 settings:
   base:
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
     SWIFT_VERSION: '6.0'
     SWIFT_APPROACHABLE_CONCURRENCY: YES
     GENERATE_INFOPLIST_FILE: YES
@@ -16,6 +19,8 @@ targets:
   FolikText:
     type: application
     platform: iOS
+    attributes:
+      ProvisioningStyle: Automatic
     sources: [App]
     dependencies:
       - package: FolikTextCore
@@ -53,7 +58,10 @@ targets:
   FolikTextUITests:
     type: bundle.ui-testing
     platform: iOS
-    sources: [UITests]
+    sources:
+      - UITests
+      - path: QA/FolikText.storekit
+        buildPhase: resources
     dependencies:
       - target: FolikText
     settings:
@@ -61,6 +69,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.x3nllc.FolikText.UITests
 schemes:
   FolikText:
+    run:
+      storeKitConfiguration: QA/FolikText.storekit
     build:
       targets:
         FolikText: all

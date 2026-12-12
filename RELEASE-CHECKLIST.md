@@ -6,4 +6,5 @@
 - On iPhone Duo, select text in a disposable unsaved Markdown draft. In Device Hub or on hardware, go from closed to partially open to fully open and back. Check that the text, caret or selection, keyboard, and Save action survive. Confirm the preview does not cover the fold, then save and reopen.
 - Test Find & Replace, including ⌘F with a hardware keyboard, and verify that the change survives save and reopen. Check Settings with VoiceOver and large text.
 - Run `swift test`, the simulator suite, and the Release build. Run GitHub Actions on the exact source intended for publication.
-- Before distribution: confirm the target repository and source link, signing team and App Store record, public privacy-policy URL, screenshots, and release notes. The optional Tip Jar is not a 1.0 requirement.
+- Before distribution: confirm the target repository and source link, signing team and App Store record, public privacy-policy URL, screenshots, and release notes.
+- Create the three consumable tip products in App Store Connect (`com.x3nllc.FolikText.tip.small`, `.medium`, and `.large`, using the same prefix), including localization, prices and review screenshots. Verify the catalog and purchase in Apple's sandbox, and submit the first purchases with version 1.0. Tips unlock nothing.

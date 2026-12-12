@@ -1,0 +1,62 @@
+{
+  "identifier": "D2582699-67FB-4C36-A200-6614181D58EB",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "1.99",
+      "familyShareable": false,
+      "internalID": "FOLIKTEXT-TIP-0",
+      "localizations": [
+        {
+          "description": "A small thank-you to support FolikText. Unlocks nothing.",
+          "displayName": "Small Tip",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.x3nllc.FolikText.tip.small",
+      "referenceName": "Support Folik – Small Tip",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "FOLIKTEXT-TIP-1",
+      "localizations": [
+        {
+          "description": "A coffee-sized tip to support FolikText. Unlocks nothing.",
+          "displayName": "Medium Tip",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.x3nllc.FolikText.tip.medium",
+      "referenceName": "Support Folik – Medium Tip",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "FOLIKTEXT-TIP-2",
+      "localizations": [
+        {
+          "description": "A big thank-you to support FolikText. Unlocks nothing.",
+          "displayName": "Large Tip",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.x3nllc.FolikText.tip.large",
+      "referenceName": "Support Folik – Large Tip",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

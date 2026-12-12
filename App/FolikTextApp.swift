@@ -3,15 +3,24 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 @main struct FolikTextApp: App {
+    @AppStorage(AppAppearance.preferenceKey) private var appearance: AppAppearance = .system
+
+    init() { SharedFile.removeInterruptedShares() }
+
     var body: some Scene {
         WindowGroup {
             Workspace()
                 .tint(Color(red: 0.16, green: 0.36, blue: 0.87))
+                .background(WindowAppearance(appearance: appearance))
+                .task { await TipTransactions.listen() }
         }
     }
 }
 
 private struct Workspace: View {
+    @AppStorage("rememberRecent") private var rememberRecent = true
+    @State private var recent: [RecentFile] = []
+    private var history: RecentFiles { RecentFiles(directory: draftStore.directory.appending(path: "History")) }
     @State private var session: Session?
     @State private var picking = false
     @State private var settings = false
@@ -43,7 +52,7 @@ private struct Workspace: View {
             Group {
                 if let session {
                     DocumentScreen(session: session, store: draftStore, pendingExternalFile: $pendingExternalFile,
-                                   openExternalFile: open) {
+                                   openExternalFile: { open($0) }, remember: { record($0) }) {
                         self.session = nil
                         pendingExternalFile = nil
                         loadDrafts()
@@ -64,6 +73,9 @@ private struct Workspace: View {
             .alert("Couldn’t Open File", isPresented: Binding(get: { issue != nil }, set: { if !$0 { issue = nil } })) {
                 Button("OK", role: .cancel) { issue = nil }
             } message: { Text(issue ?? "") }
+        }
+        .onChange(of: rememberRecent, initial: true) { _, enabled in
+            if enabled { recent = history.load() } else { clearHistory() }
         }
         .onOpenURL(perform: receiveExternalFile)
         .task {
@@ -126,6 +138,31 @@ private struct Workspace: View {
                     Text("Recovered drafts are separate from the original files.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
+                if rememberRecent && !recent.isEmpty {
+                    Divider()
+                    HStack {
+                        Text("Recent Files").font(.headline).accessibilityAddTraits(.isHeader)
+                        Spacer()
+                        Button("Clear", action: clearHistory)
+                            .accessibilityLabel("Clear Recent Files")
+                            .accessibilityIdentifier("library.clearRecent")
+                    }
+                    ForEach(recent) { item in
+                        Button {
+                            do { open(try item.resolve(), replacing: item.id) }
+                            catch { issue = "Choose this document again using Open from Files." }
+                        } label: {
+                            HStack {
+                                Image(systemName: "doc.text").foregroundStyle(.tint)
+                                Text(item.name).lineLimit(2).truncationMode(.middle)
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                            }
+                            .padding(.horizontal, 14).frame(minHeight: 50)
+                            .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 14))
+                        }.buttonStyle(.plain).disabled(opening).accessibilityIdentifier("library.recent")
+                    }
+                }
             }
             .frame(maxWidth: 410, alignment: .leading)
             .padding(28)
@@ -161,12 +198,25 @@ private struct Workspace: View {
         else { pendingExternalFile = url }
     }
 
-    private func open(_ url: URL) {
+    private func record(_ url: URL, replacing id: UUID? = nil) {
+        guard rememberRecent else { return }
+        if let list = try? history.remember(url, replacing: id) { recent = list }
+    }
+
+    private func clearHistory() {
+        do { try history.clear(); recent = [] }
+        catch { issue = "Couldn’t clear recent files. Please try again." }
+    }
+
+    private func open(_ url: URL, replacing id: UUID? = nil) {
         guard !opening else { return }
         opening = true
         Task {
             defer { opening = false }
-            do { session = Session(url: url, file: try await Disk.open(url)) }
+            do {
+                session = Session(url: url, file: try await Disk.open(url))
+                record(url, replacing: id)
+            }
             catch { issue = error.localizedDescription }
         }
     }

@@ -90,9 +90,19 @@ final class EditorToolsTests: XCTestCase {
         let settings = app.buttons["library.settings"]
         guard settings.waitForExistence(timeout: 5) else { return XCTFail("Settings is missing") }
         settings.tap()
-        XCTAssertTrue(app.staticTexts["More from X3N"].waitForExistence(timeout: 6))
-        XCTAssertTrue(app.buttons["settings.folikPDF"].exists || app.links["settings.folikPDF"].exists)
+        continueAfterFailure = false
         app.buttons["settings.help"].tap()
-        XCTAssertTrue(app.staticTexts["Keyboard Shortcuts"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts["Files & Drafts"].waitForExistence(timeout: 6))
+        XCTAssertFalse(app.staticTexts["Keyboard Shortcuts"].exists)
+        app.navigationBars["Using FolikText"].buttons["Settings"].tap()
+        XCTAssertTrue(app.buttons["settings.help"].waitForExistence(timeout: 6), app.debugDescription)
+        let eula = app.descendants(matching: .any)["settings.eula"].firstMatch
+        for _ in 0..<5 where !eula.isHittable { app.swipeUp() }
+        XCTAssertTrue(eula.isHittable, app.debugDescription)
+        XCTAssertTrue(app.descendants(matching: .any)["settings.folikPDF"].firstMatch.exists)
+        let review = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        review.name = "More from X3N and Legal"
+        review.lifetime = .keepAlways
+        add(review)
     }
 }

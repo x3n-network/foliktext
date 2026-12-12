@@ -103,7 +103,8 @@ public struct TextFile: Sendable {
     }
 
     private static func normalizedLineEndings(_ text: String) -> String {
-        text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+        guard text.utf8.contains(13) else { return text }
+        return text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
     }
 
     public static func open(_ url: URL) throws -> Self {

@@ -14,7 +14,9 @@ Write the itinerary in Markdown and check the formatted plan alongside it on an 
 | :---: | :---: | :---: |
 | ![Coast.md outline](docs/screenshots/outline.png) | ![Field notes in dark mode](docs/screenshots/dark.png) | ![Three recent documents](docs/screenshots/recent.png) |
 
-FolikText 1.0 has been submitted to the App Store. Some features, including Recent Files, are not yet in the public source.
+FolikText 1.0 has been submitted to the App Store. These screenshots show the 1.0 interface.
+
+**Known issue in 1.0:** If Apple approves a pending tip while Settings is open, the Tip Jar may still say it’s pending. Check your Apple purchase history before trying again to avoid a second tip.
 
 FolikText also opens plain-text source code, logs, CSV, JSON and files with custom extensions or no extension. It has no app-operated sync or third-party runtime dependencies.
 
@@ -41,13 +43,17 @@ For `testFilesOpenWithFolikTextPreservesAnOpenDraft`, seed two disposable UTF-8 
 - Edit UTF-8 (including ASCII), UTF-16 and UTF-32 with a byte-order mark, independent of filename for regular text files. Edits preserve the encoding, BOM, and uniform LF, CRLF, or CR line endings. Unchanged bytes are not rewritten. After an edit, mixed line endings use the predominant style (LF wins a tie involving LF).
 - Word, Pages, PDF, RTF and other formatted or binary documents are not edited as plain text. Legacy code pages and BOM-less UTF-16/32 are not auto-detected.
 - Explicit, coordinated atomic Save, guarded against external changes or a missing original. FolikText keeps local recovery drafts outside Files and excludes them from backups. After a relaunch, recover a draft from the Files screen and use **Save a Copy** to keep it without writing over its original. A failed original save also offers **Save a Copy**.
-- Native text input and keyboard shortcuts (⌘O, ⌘S). Basic Markdown preview in a sheet on compact displays or beside the editor in a wide workspace. Preview is intentionally not full CommonMark rendering yet.
+- Native text input and keyboard shortcuts (⌘O, ⌘S). Markdown preview supports headings, nested lists, tasks, quotes, fenced code and tables on-device. It is not a full browser renderer.
+- Recent Files remembers up to five file references locally. Clear the list or turn off Remember Recent Files in Settings.
 - Native adaptive toolbar on iPhone Duo. The editor keeps the same view identity as geometry changes and the layout reacts to active fold divisions through SwiftUI reserved regions on iOS 27.1+. See [Apple’s Duo preparation guide](https://developer.apple.com/iphone-duo/prepare).
 
 - Open **Find & Replace** with the magnifying glass or ⌘F. Tap the format label above your text for **Document Info**, word, character, and line counts, and **Go to Line**. Line numbers count actual line breaks, not visual wrapping.
 - For Markdown, **Document Info** lists `#` through `######` headings with their source line numbers. Tap a heading to jump to it and keep typing. The outline skips fenced code blocks.
-- Settings on the Files screen includes help, privacy and license information, feedback, and links to other X3N apps.
+- From the Files screen, use **Settings → Editor → Show Line Numbers**. It is off by default, remembers your choice, and numbers source lines, not wrapped rows.
+- **Settings → Appearance** lets you choose System, Light, or Dark. System follows your device and is the default.
+- **Settings → Support FolikText** offers optional Apple in-app tips when available. Tips unlock nothing. The Xcode run scheme uses `QA/FolikText.storekit` for local testing; that configuration is not shipped in the release app.
+- Settings also includes touch-first help, privacy information, feedback, and links to other X3N apps. **Legal** links separately to the Apple Standard EULA and the MIT source license. The tip artwork and purchase celebration are adapted from [FolikPDF](https://github.com/x3n-network/FolikPDF).
 
-See the [1.0 release checklist](RELEASE-CHECKLIST.md) for the remaining device, provider, and publication checks.
+See the [1.0 release checklist](RELEASE-CHECKLIST.md) for device, file provider and publication checks.
 
 MIT licensed. See [LICENSE](LICENSE).

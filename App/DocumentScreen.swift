@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 
 struct DocumentScreen: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @AppStorage(NumberedTextView.preferenceKey) private var showLineNumbers = false
     @State private var session: Session
     @State private var editorActions = EditorActions()
     @State private var draft: String
@@ -25,15 +26,17 @@ struct DocumentScreen: View {
     @Binding var pendingExternalFile: URL?
     let store: DraftStore
     let openExternalFile: (URL) -> Void
+    let remember: (URL) -> Void
     let close: () -> Void
 
     init(session: Session, store: DraftStore, pendingExternalFile: Binding<URL?>,
-         openExternalFile: @escaping (URL) -> Void, close: @escaping () -> Void) {
+         openExternalFile: @escaping (URL) -> Void, remember: @escaping (URL) -> Void, close: @escaping () -> Void) {
         _session = State(initialValue: session)
         _draft = State(initialValue: session.initialDraft)
         _pendingExternalFile = pendingExternalFile
         self.store = store
         self.openExternalFile = openExternalFile
+        self.remember = remember
         self.close = close
     }
 
@@ -59,14 +62,18 @@ struct DocumentScreen: View {
                             outline = session.isMarkdown ? MarkdownOutline.headings(in: draft) : []
                             info = DocumentMetrics(draft)
                         } label: {
-                            Label(session.isMarkdown ? "Markdown" : "Plain Text", systemImage: "info.circle")
+                            HStack(spacing: 5) {
+                                Label(session.isMarkdown ? "Markdown" : "Plain Text", systemImage: "info.circle")
+                                Image(systemName: "chevron.down").imageScale(.small)
+                            }
                                 .font(.caption.weight(.semibold))
                                 .frame(minHeight: 44)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(.tint)
-                        .accessibilityLabel("Document Info")
+                        .accessibilityLabel(session.isMarkdown ? "Document Info, Markdown" : "Document Info, Plain Text")
+                        .accessibilityHint("Shows counts and navigation tools.")
                         .accessibilityIdentifier("document.info")
                         Spacer(minLength: 8)
                         Text(historyIssue ? "Draft backup unavailable" : saving ? "Saving…" : recovered ? "Recovered draft" : dirty ? "Unsaved changes" : didSave ? "Saved to Files" : session.isNew ? "New file" : "In Files")
@@ -75,7 +82,7 @@ struct DocumentScreen: View {
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 20)
                     Divider().accessibilityHidden(true)
-                    NativeEditor(text: editableText, actions: editorActions)
+                    NativeEditor(text: editableText, actions: editorActions, showLineNumbers: showLineNumbers)
                 }
                 if preview { previewPane }
             }
@@ -189,6 +196,7 @@ struct DocumentScreen: View {
                         session.url = url
                         session.name = url.lastPathComponent
                         session.isNew = false
+                        remember(url)
                         didSave = true
                         checkpoint()
                     } catch {
@@ -212,26 +220,8 @@ struct DocumentScreen: View {
             && !confirmingClose && issue == nil && copyIssue == nil && shareIssue == nil
     }
 
-    private var previewPane: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                ForEach(Array(draft.components(separatedBy: "\n\n").enumerated()), id: \.offset) { _, paragraph in
-                    let heading = paragraph.prefix(while: { $0 == "#" }).count
-                    let isHeading = (1...6).contains(heading) && paragraph.dropFirst(heading).first == " "
-                    let source = isHeading ? String(paragraph.dropFirst(heading + 1)) : paragraph
-                    let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-                    Text((try? AttributedString(markdown: source, options: options)) ?? AttributedString(source))
-                        .font(isHeading ? (heading == 1 ? .title.bold() : .headline) : .body)
-                        .textSelection(.enabled)
-                }
-            }
-            .frame(maxWidth: 650, alignment: .leading)
-            .padding(22)
-            .frame(maxWidth: .infinity, alignment: .center)
-        }
-        .background(Color(uiColor: .secondarySystemBackground))
-        .accessibilityIdentifier("document.markdownPreview")
-    }
+    private var previewPane: some View { MarkdownPreview(source: draft) }
+
 
     private func division(in proxy: GeometryProxy) -> CGRect? {
         if #available(iOS 27.1, *) {
@@ -362,7 +352,7 @@ private struct EditorLayout: Layout {
     }
 
     func goToLine(_ line: Int) {
-        guard let editor, let offset = DocumentMetrics(editor.text ?? "").offset(forLine: line) else { return }
+        guard let editor, let offset = DocumentLines(editor.text ?? "").offset(forLine: line) else { return }
         editor.findInteraction?.dismissFindNavigator()
         editor.becomeFirstResponder()
         let range = NSRange(location: offset, length: 0)
@@ -374,11 +364,14 @@ private struct EditorLayout: Layout {
 private struct NativeEditor: UIViewRepresentable {
     @Binding var text: String
     let actions: EditorActions
+    let showLineNumbers: Bool
 
     func makeCoordinator() -> Coordinator { Coordinator(text: $text) }
 
-    func makeUIView(context: Context) -> UITextView {
-        let editor = UITextView(usingTextLayoutManager: true)
+    func makeUIView(context: Context) -> NumberedTextView {
+        let view = NumberedTextView()
+        context.coordinator.host = view
+        let editor = view.editor
         editor.delegate = context.coordinator
         editor.isFindInteractionEnabled = true
         actions.editor = editor
@@ -395,19 +388,29 @@ private struct NativeEditor: UIViewRepresentable {
         editor.smartInsertDeleteType = .no
         editor.accessibilityLabel = "Document text"
         editor.accessibilityIdentifier = "document.editor"
-        return editor
+        return view
     }
 
-    func updateUIView(_ editor: UITextView, context: Context) {
+    func updateUIView(_ view: NumberedTextView, context: Context) {
+        let editor = view.editor
         context.coordinator.text = $text
         editor.isEditable = context.environment.isEnabled
         // UIKit owns the live selection, scroll view, and marked text during typing.
-        if editor.markedTextRange == nil && !(editor.text ?? "").utf8.elementsEqual(text.utf8) { editor.text = text }
+        let changed = editor.markedTextRange == nil && !(editor.text ?? "").utf8.elementsEqual(text.utf8)
+        if changed { editor.text = text }
+        view.configureLineNumbers(showLineNumbers, textChanged: changed)
     }
 
     final class Coordinator: NSObject, UITextViewDelegate {
         var text: Binding<String>
+        weak var host: NumberedTextView?
         init(text: Binding<String>) { self.text = text }
-        func textViewDidChange(_ view: UITextView) { text.wrappedValue = view.text ?? "" }
+        func textViewDidChange(_ view: UITextView) {
+            if let host {
+                host.configureLineNumbers(host.showsLineNumbers, textChanged: true)
+            }
+            text.wrappedValue = view.text ?? ""
+        }
+        func scrollViewDidScroll(_ scrollView: UIScrollView) { host?.refreshGutter() }
     }
 }

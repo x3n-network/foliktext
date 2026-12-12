@@ -1,10 +1,8 @@
 import Foundation
 
-public struct DocumentMetrics: Sendable {
-    public let lineCount: Int
-    public let wordCount: Int
-    public let characterCount: Int
+public struct DocumentLines: Sendable {
     private let starts: [Int]
+    public var count: Int { starts.count }
 
     public init(_ text: String) {
         var lineStarts = [0]
@@ -18,7 +16,32 @@ public struct DocumentMetrics: Sendable {
             previousWasCR = unit == 13
         }
         starts = lineStarts
-        lineCount = lineStarts.count
+    }
+
+    public func offset(forLine line: Int) -> Int? {
+        guard line > 0, line <= count else { return nil }
+        return starts[line - 1]
+    }
+
+    public func line(atUTF16Offset offset: Int) -> Int {
+        var low = 1, high = count
+        while low < high {
+            let middle = low + (high - low) / 2
+            if starts[middle] <= offset { low = middle + 1 }
+            else { high = middle }
+        }
+        return low
+    }
+}
+
+public struct DocumentMetrics: Sendable {
+    private let lines: DocumentLines
+    public var lineCount: Int { lines.count }
+    public let wordCount: Int
+    public let characterCount: Int
+
+    public init(_ text: String) {
+        lines = DocumentLines(text)
         var words = 0
         text.enumerateSubstrings(in: text.startIndex..<text.endIndex, options: [.byWords, .substringNotRequired]) {
             _, _, _, _ in words += 1
@@ -29,7 +52,6 @@ public struct DocumentMetrics: Sendable {
 
     /// UTF-16 offset for use with UIKit selections. Lines are one-based.
     public func offset(forLine line: Int) -> Int? {
-        guard line > 0, line <= starts.count else { return nil }
-        return starts[line - 1]
+        lines.offset(forLine: line)
     }
 }
